@@ -21,6 +21,10 @@
         <DataTemplate DataType="{x:Type vm:PropertiesPageViewModel}"><views:PropertiesView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TenantsPageViewModel}"><views:TenantsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ContractsPageViewModel}"><views:ContractsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BillingPageViewModel}"><views:BillingView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReceiptsPageViewModel}"><views:ReceiptsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SearchPageViewModel}"><views:SearchView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DataToolsPageViewModel}"><views:DataToolsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PlaceholderPageViewModel}"><views:PlaceholderView/></DataTemplate>
     </Window.Resources>
 
@@ -37,6 +41,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Button Style="{StaticResource NavigationButton}" Content="{Binding Title}"
+                                        IsEnabled="{Binding IsReady}"
                                         Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}"/>
                             </DataTemplate>

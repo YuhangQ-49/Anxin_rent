@@ -1,0 +1,13 @@
+using System.Collections.ObjectModel;using System.Windows.Input;using AnXinRent.App.Services;using AnXinRent.Application.Receipts;using AnXinRent.Domain;
+namespace AnXinRent.App.ViewModels;
+public sealed class ReceiptsPageViewModel:ObservableViewModel
+{
+ private readonly IReceiptService _service;private readonly IReceiptPrinter _printer;private ReceiptDto?_selected;private string _paper="A4",_status="选择一张收据即可预览；打印时可选择 Windows 已安装的打印机。",_preview="暂无收据。";private bool _busy;
+ public ReceiptsPageViewModel(IReceiptService service,IReceiptPrinter printer){_service=service;_printer=printer;RefreshCommand=new AsyncRelayCommand(_=>RefreshAsync());PrintCommand=new AsyncRelayCommand(_=>PrintAsync(),_=>CanPrint);}
+ public ObservableCollection<ReceiptDto>Receipts{get;}=[];public ObservableCollection<string>PaperSizes{get;}=["A4","A5"];public ICommand RefreshCommand{get;}public AsyncRelayCommand PrintCommand{get;}
+ public ReceiptDto?Selected{get=>_selected;set{if(!SetField(ref _selected,value))return;Preview=value is null?"暂无收据。":$"{value.ReceiptTitle}\n\n收 款 收 据\n收据编号：{value.ReceiptNumber}\n交款人：{value.TenantName}\n房源：{value.UnitName}\n日期：{value.ReceivedDate:yyyy年M月d日}\n方式：{value.Method}\n\n{value.ItemsText}\n\n合计：{value.AmountText}\n大写：{ChineseMoneyFormatter.Format(value.AmountCents)}\n\n收款人签字：____________    租客签字：____________\n\n本收据不是发票。";Status=value is null?"请选择收据。":value.CanPrint?value.PrintState:"这笔收款已撤销，只能查看历史，不能正常打印。";Raise();}}
+ public string PaperSize{get=>_paper;set=>SetField(ref _paper,value);}public string Status{get=>_status;private set=>SetField(ref _status,value);}public string Preview{get=>_preview;private set=>SetField(ref _preview,value);}public bool Busy{get=>_busy;private set{if(SetField(ref _busy,value))Raise();}}public bool CanPrint=>!Busy&&Selected?.CanPrint==true;
+ public async Task RefreshAsync(){Busy=true;try{var id=Selected?.Id;var data=await _service.ListAsync();Receipts.Clear();foreach(var x in data)Receipts.Add(x);Selected=Receipts.FirstOrDefault(x=>x.Id==id)??Receipts.FirstOrDefault();if(Receipts.Count==0)Status="还没有收据，请先登记一笔收款。";}catch{Status="收据读取失败，请重试。";}finally{Busy=false;}}
+ private async Task PrintAsync(){var x=Selected;if(x is null)return;Busy=true;try{var result=_printer.Print(x,PaperSize);Status=result.Message;if(result.Printed){await _service.RecordPrintAsync(new(x.Id,result.PrinterName!,1,PaperSize));await RefreshAsync();Status=$"已发送到“{result.PrinterName}”，补打次数已经记录。";}}catch(Exception ex)when(ex is ArgumentException or InvalidOperationException){Status=ex.Message;}finally{Busy=false;}}
+ private void Raise(){PrintCommand.RaiseCanExecuteChanged();RaisePropertyChanged(nameof(CanPrint));}
+}

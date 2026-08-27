@@ -1,0 +1,7 @@
+using AnXinRent.Application.DataTools;using AnXinRent.Infrastructure.Data;using Microsoft.EntityFrameworkCore;
+namespace AnXinRent.Infrastructure.DataTools;
+public sealed class SqliteSearchService(AppDataPaths paths):ISearchService
+{
+ private readonly DbContextOptions<AnXinRentDbContext>_options=SqliteOptionsFactory.Create(paths);
+ public async Task<IReadOnlyList<SearchResultDto>>SearchAsync(string query,CancellationToken token=default){var q=query.Trim();if(q.Length<1)return[];await using var db=new AnXinRentDbContext(_options);var result=new List<SearchResultDto>();foreach(var x in await db.Properties.AsNoTracking().Where(x=>x.Name.Contains(q)||x.Address.Contains(q)).Take(30).ToListAsync(token))result.Add(new("房源",x.Name,x.Address,x.Id.ToString()));foreach(var x in await db.Tenants.AsNoTracking().Where(x=>x.Name.Contains(q)||(x.Phone!=null&&x.Phone.Contains(q))).Take(30).ToListAsync(token))result.Add(new("租客",x.Name,x.Phone??"未填写手机号",x.Id.ToString()));foreach(var x in await db.Contracts.AsNoTracking().Where(x=>x.ContractNumber.Contains(q)).Take(30).ToListAsync(token))result.Add(new("合同",x.ContractNumber,$"{x.StartDate:yyyy-MM-dd} 至 {x.EndDate:yyyy-MM-dd}",x.Id.ToString()));foreach(var x in await db.Bills.AsNoTracking().Where(x=>x.Number.Contains(q)).Take(30).ToListAsync(token))result.Add(new("账单",x.Number,$"应付日 {x.DueDate:yyyy-MM-dd}",x.Id.ToString()));return result.Take(100).ToList();}
+}

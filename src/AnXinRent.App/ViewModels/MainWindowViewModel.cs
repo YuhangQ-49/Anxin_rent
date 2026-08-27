@@ -7,25 +7,33 @@ public sealed record NavigationItem(string Title, bool IsReady);
 
 public sealed class MainWindowViewModel : ObservableViewModel
 {
-    private readonly DashboardPageViewModel _dashboardPage = new();
+    private readonly DashboardPageViewModel _dashboardPage;
     private readonly LandlordProfilesPageViewModel _landlordProfilesPage;
     private readonly PropertiesPageViewModel _propertiesPage;
     private readonly TenantsPageViewModel _tenantsPage;
     private readonly ContractsPageViewModel _contractsPage;
+    private readonly BillingPageViewModel _billingPage;
+    private readonly ReceiptsPageViewModel _receiptsPage;
+    private readonly SearchPageViewModel _searchPage;
+    private readonly DataToolsPageViewModel _dataToolsPage;
     private object _currentPage;
     private string _currentPageTitle = "首页";
     private string _statusMessage = "首页已经可用。请先进入“房东资料”建立收据抬头，再录入房源。";
 
-    public MainWindowViewModel(LandlordProfilesPageViewModel landlordProfilesPage, PropertiesPageViewModel propertiesPage, TenantsPageViewModel tenantsPage, ContractsPageViewModel contractsPage)
+    public MainWindowViewModel(DashboardPageViewModel dashboardPage, LandlordProfilesPageViewModel landlordProfilesPage, PropertiesPageViewModel propertiesPage, TenantsPageViewModel tenantsPage, ContractsPageViewModel contractsPage, BillingPageViewModel billingPage, ReceiptsPageViewModel receiptsPage, SearchPageViewModel searchPage, DataToolsPageViewModel dataToolsPage)
     {
+        _dashboardPage=dashboardPage;
         _landlordProfilesPage = landlordProfilesPage;
         _propertiesPage = propertiesPage;
         _tenantsPage = tenantsPage;
         _contractsPage = contractsPage;
+        _billingPage = billingPage;
+        _receiptsPage = receiptsPage;
+        _searchPage=searchPage;_dataToolsPage=dataToolsPage;
         _currentPage = _dashboardPage;
         NavigateCommand = new AsyncRelayCommand(NavigateAsync);
-        SearchCommand = new RelayCommand(_ => ShowDevelopingMessage("搜索"));
-        RegisterPaymentCommand = new RelayCommand(_ => ShowDevelopingMessage("登记收款"));
+        SearchCommand = new RelayCommand(_ => OpenSearch());
+        RegisterPaymentCommand = new AsyncRelayCommand(_ => OpenBillingAsync());
         AddFirstPropertyCommand = new AsyncRelayCommand(_ => OpenLandlordsAsync("录入房源前，请先确认房东资料。"));
         StartWizardCommand = new AsyncRelayCommand(_ => OpenLandlordsAsync("首次使用从房东资料开始，保存后再录入房源。"));
     }
@@ -63,9 +71,9 @@ public sealed class MainWindowViewModel : ObservableViewModel
         new("房源", true),
         new("租客", true),
         new("合同", true),
-        new("账单收款", false),
-        new("收据打印", false),
-        new("数据导出", false),
+        new("账单收款", true),
+        new("收据打印", true),
+        new("数据导出", true),
         new("设置", false),
     ];
 
@@ -81,7 +89,7 @@ public sealed class MainWindowViewModel : ObservableViewModel
         {
             CurrentPage = _dashboardPage;
             StatusMessage = "已返回首页。当前数字会在房源、合同和收款功能接入后自动更新。";
-            return;
+            await _dashboardPage.RefreshAsync();return;
         }
 
         if (item.Title == "房东资料")
@@ -112,6 +120,19 @@ public sealed class MainWindowViewModel : ObservableViewModel
             await _contractsPage.RefreshAsync(); return;
         }
 
+        if (item.Title == "账单收款")
+        {
+            await OpenBillingAsync(); return;
+        }
+        if(item.Title=="收据打印")
+        {
+            CurrentPageTitle="收据打印";CurrentPage=_receiptsPage;StatusMessage="收据使用收款确认时的资料快照；补打不会新增收款。";await _receiptsPage.RefreshAsync();return;
+        }
+        if(item.Title=="数据导出")
+        {
+            CurrentPageTitle="数据导出与备份";CurrentPage=_dataToolsPage;StatusMessage="Excel 用于查看；完整备份可恢复全部本地资料和附件。";return;
+        }
+
         CurrentPage = new PlaceholderPageViewModel(
             item.Title,
             $"“{item.Title}”正在按开发计划实现，当前不会保存任何资料。已经完成的页面会在左侧明确标记。" );
@@ -122,6 +143,12 @@ public sealed class MainWindowViewModel : ObservableViewModel
     {
         StatusMessage = $"“{feature}”尚未开发完成，当前不会保存任何资料。";
     }
+
+    private async Task OpenBillingAsync()
+    {
+        CurrentPageTitle="账单收款";CurrentPage=_billingPage;StatusMessage="账单与收款会真实保存；多收金额单独记为多收款，撤销后余额自动恢复。";await _billingPage.RefreshAsync();
+    }
+    private void OpenSearch(){CurrentPageTitle="搜索";CurrentPage=_searchPage;StatusMessage="可搜索房源、租客、合同和账单；身份证号码不会参与模糊搜索。";}
 
     private async Task OpenLandlordsAsync(string message)
     {

@@ -6,6 +6,10 @@ using AnXinRent.Infrastructure.Landlords;
 using AnXinRent.Infrastructure.Properties;
 using AnXinRent.Infrastructure.Tenants;
 using AnXinRent.Infrastructure.Contracts;
+using AnXinRent.Infrastructure.Billing;
+using AnXinRent.Infrastructure.Receipts;
+using AnXinRent.Infrastructure.DataTools;
+using AnXinRent.Infrastructure.Dashboard;
 
 namespace AnXinRent.App;
 
@@ -31,7 +35,14 @@ public partial class App : System.Windows.Application
             var tenantService = new SqliteTenantService(dataPaths);
             var tenantsPage = new TenantsPageViewModel(tenantService, dialogService);
             var contractsPage = new ContractsPageViewModel(new SqliteContractService(dataPaths), dialogService);
-            var window = new MainWindow(new MainWindowViewModel(landlordPage, propertiesPage, tenantsPage, contractsPage));
+            var billingPage = new BillingPageViewModel(new SqliteBillingService(dataPaths), dialogService);
+            var receiptsPage = new ReceiptsPageViewModel(new SqliteReceiptService(dataPaths), new WpfReceiptPrinter());
+            var backupService=new LocalBackupService(dataPaths);
+            try { await backupService.CreateAutomaticBackupAsync(); } catch (Exception) { /* 启动不能因备份盘临时故障而失败。 */ }
+            var searchPage=new SearchPageViewModel(new SqliteSearchService(dataPaths));
+            var dataToolsPage=new DataToolsPageViewModel(new SimpleExcelExportService(dataPaths),backupService,new WpfFileDialogService(),dialogService);
+            var dashboardPage=new DashboardPageViewModel(new SqliteDashboardService(dataPaths));await dashboardPage.RefreshAsync();
+            var window = new MainWindow(new MainWindowViewModel(dashboardPage, landlordPage, propertiesPage, tenantsPage, contractsPage, billingPage, receiptsPage, searchPage, dataToolsPage));
             MainWindow = window;
             window.Show();
         }

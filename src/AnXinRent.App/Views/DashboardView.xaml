@@ -31,8 +31,8 @@
                         <Border Width="62" Height="62" CornerRadius="31" Background="#E9F5F2" Margin="0,0,0,15">
                             <TextBlock Text="✓" FontSize="30" Foreground="#238A77" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <TextBlock Text="今天没有待办事项" FontSize="18" FontWeight="SemiBold" Foreground="#334155" HorizontalAlignment="Center"/>
-                        <TextBlock Text="录入房源和合同后，这里会提醒欠款与即将到期的合同。" Width="360" Margin="0,9,0,18" TextAlignment="Center" TextWrapping="Wrap" Foreground="#718096"/>
+                        <TextBlock Text="{Binding TaskTitle}" FontSize="18" FontWeight="SemiBold" Foreground="#334155" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding TaskHint}" Width="360" Margin="0,9,0,18" TextAlignment="Center" TextWrapping="Wrap" Foreground="#718096"/>
                         <Button Content="录入第一套房"
                                 Command="{Binding DataContext.AddFirstPropertyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                 Background="#1976A3" Foreground="White"/>
@@ -48,7 +48,7 @@
                     <TextBlock Text="3   添加现住租客" Margin="0,0,0,15" Foreground="#334155"/>
                     <TextBlock Text="4   录入当前合同" Margin="0,0,0,15" Foreground="#334155"/>
                     <TextBlock Text="5   检查后确认启用" Margin="0,0,0,24" Foreground="#334155"/>
-                    <Button Content="开始首次使用向导"
+                    <Button Content="从房东资料开始"
                             Command="{Binding DataContext.StartWizardCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             HorizontalAlignment="Stretch" Background="#E9F5F2" Foreground="#176B5D"/>
                 </StackPanel>
