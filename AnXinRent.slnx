@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AnXinRent.App/AnXinRent.App.csproj" />
+    <Project Path="src/AnXinRent.Application/AnXinRent.Application.csproj" />
+    <Project Path="src/AnXinRent.Domain/AnXinRent.Domain.csproj" />
+    <Project Path="src/AnXinRent.Infrastructure/AnXinRent.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AnXinRent.Tests/AnXinRent.Tests.csproj" />
+  </Folder>
+</Solution>

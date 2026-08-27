@@ -1,0 +1,49 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+
+# IDE and local tools
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.dotnet/
+.packages/
+
+# Local application data and secrets
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+.env
+.env.*
+appsettings.Local.json
+/data/
+/attachments/
+/backups/
+/exports/
+/diagnostics/
+
+# Real-world documents and images
+*.bak
+*.backup
+*.zip
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Keep checked-in documentation assets when added deliberately
+!docs/**/*.png
+!docs/**/*.jpg
+
+# Generated and temporary artifacts
+tmp/
+output/
