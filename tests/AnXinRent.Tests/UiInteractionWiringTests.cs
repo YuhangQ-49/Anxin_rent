@@ -8,14 +8,13 @@ public sealed class UiInteractionWiringTests
     public void MainWindow_AllVisibleButtonsAreWiredToAnAction()
     {
         var repositoryRoot = FindRepositoryRoot();
-        var document = XDocument.Load(Path.Combine(
-            repositoryRoot,
-            "src",
-            "AnXinRent.App",
-            "MainWindow.xaml"));
+        var xamlFiles = Directory.GetFiles(
+            Path.Combine(repositoryRoot, "src", "AnXinRent.App"),
+            "*.xaml",
+            SearchOption.AllDirectories);
 
-        var unwiredButtons = document
-            .Descendants()
+        var unwiredButtons = xamlFiles
+            .SelectMany(file => XDocument.Load(file).Descendants())
             .Where(element => element.Name.LocalName == "Button")
             .Where(element => element.Attribute("Command") is null && element.Attribute("Click") is null)
             .Select(element => element.Attribute("Content")?.Value ?? "<无文字按钮>")

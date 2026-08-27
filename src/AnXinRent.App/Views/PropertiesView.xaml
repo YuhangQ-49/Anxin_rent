@@ -1,0 +1,53 @@
+<UserControl x:Class="AnXinRent.App.Views.PropertiesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:AnXinRent.App.Services">
+    <UserControl.Resources>
+        <services:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <Style TargetType="TextBox"><Setter Property="Padding" Value="8,5"/><Setter Property="Margin" Value="0,3,0,7"/><Setter Property="BorderBrush" Value="#CBD5E1"/></Style>
+        <Style TargetType="ComboBox"><Setter Property="Padding" Value="8,5"/><Setter Property="Margin" Value="0,3,0,7"/></Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Margin="0,0,10,0" Padding="20" Background="White" CornerRadius="10" BorderBrush="#E3EAEC" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left"><TextBlock Text="房源列表" FontSize="18" FontWeight="Bold" Foreground="#173B45"/><TextBlock Text="整租与合租房间统一管理" Margin="0,5,0,0" Foreground="#64748B" FontSize="12"/></StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <CheckBox Content="显示已归档" IsChecked="{Binding IncludeArchived}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <Button Content="刷新" Command="{Binding RefreshCommand}" Background="#EEF3F5" Foreground="#285966" Margin="0,0,8,0"/>
+                        <Button Content="+ 新建" Command="{Binding NewCommand}" Background="#1976A3" Foreground="White"/>
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid Grid.Row="1" ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" GridLinesVisibility="Horizontal" BorderThickness="0" RowHeight="42" ColumnHeaderHeight="38" AlternatingRowBackground="#F8FAFB">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="房源名称" Binding="{Binding Name}" Width="150"/>
+                        <DataGridTextColumn Header="方式" Binding="{Binding RentalModeText}" Width="58"/>
+                        <DataGridTextColumn Header="房间" Binding="{Binding UnitSummary}" Width="85"/>
+                        <DataGridTextColumn Header="月租" Binding="{Binding MonthlyRentText}" Width="105"/>
+                        <DataGridTextColumn Header="房东" Binding="{Binding LandlordName}" Width="90"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+        <Border Grid.Column="1" Margin="10,0,0,0" Padding="22" Background="White" CornerRadius="10" BorderBrush="#E3EAEC" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+                <TextBlock Text="编辑房源" FontSize="18" FontWeight="Bold" Foreground="#173B45"/>
+                <TextBlock Text="合租时，每行填写一个房间名称。" Margin="0,5,0,10" Foreground="#64748B" FontSize="12"/>
+                <TextBlock Text="所属房东 *" Foreground="#334155"/><ComboBox ItemsSource="{Binding Landlords}" SelectedItem="{Binding SelectedLandlord}" DisplayMemberPath="Name"/>
+                <TextBlock Text="房源名称 *" Foreground="#334155"/><TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"/>
+                <TextBlock Text="详细地址 *" Foreground="#334155"/><TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" MaxLength="300"/>
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,7"><RadioButton Content="整租" IsChecked="{Binding IsSharedRental, Converter={StaticResource InverseBooleanConverter}}" Margin="0,0,24,0"/><RadioButton Content="合租" IsChecked="{Binding IsSharedRental}"/></StackPanel>
+                <StackPanel Visibility="{Binding RoomNamesVisibility}"><TextBlock Text="房间名称 *" Foreground="#334155"/><TextBox Text="{Binding RoomNames, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="58" VerticalScrollBarVisibility="Auto"/></StackPanel>
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,5,0"><TextBlock Text="月租金（元）*" Foreground="#334155"/><TextBox Text="{Binding MonthlyRentYuan, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                    <StackPanel Grid.Column="1" Margin="5,0,0,0"><TextBlock Text="押金（元）" Foreground="#334155"/><TextBox Text="{Binding DepositYuan, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                </Grid>
+                <Button Content="保存房源" Command="{Binding SaveCommand}" Background="#238A77" Foreground="White" HorizontalAlignment="Stretch"/>
+                <Button Content="归档房源" Command="{Binding ArchiveCommand}" Background="#FFF0EC" Foreground="#B45234" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+                <Border Margin="0,10,0,0" Padding="11" Background="#F2F7F8" CornerRadius="7"><TextBlock Text="{Binding StatusMessage}" Foreground="#285966" TextWrapping="Wrap"/></Border>
+            </StackPanel></ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

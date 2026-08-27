@@ -1,28 +1,42 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows.Input;
-using AnXinRent.Application.Dashboard;
 
 namespace AnXinRent.App.ViewModels;
 
-public sealed class MainWindowViewModel : INotifyPropertyChanged
-{
-    private string _currentPageTitle = "首页";
-    private string _statusMessage = "当前是开发中的首个可运行版本：首页展示已经完成，资料录入和收款操作正在继续开发。";
+public sealed record NavigationItem(string Title, bool IsReady);
 
-    public MainWindowViewModel()
+public sealed class MainWindowViewModel : ObservableViewModel
+{
+    private readonly DashboardPageViewModel _dashboardPage = new();
+    private readonly LandlordProfilesPageViewModel _landlordProfilesPage;
+    private readonly PropertiesPageViewModel _propertiesPage;
+    private readonly TenantsPageViewModel _tenantsPage;
+    private readonly ContractsPageViewModel _contractsPage;
+    private object _currentPage;
+    private string _currentPageTitle = "首页";
+    private string _statusMessage = "首页已经可用。请先进入“房东资料”建立收据抬头，再录入房源。";
+
+    public MainWindowViewModel(LandlordProfilesPageViewModel landlordProfilesPage, PropertiesPageViewModel propertiesPage, TenantsPageViewModel tenantsPage, ContractsPageViewModel contractsPage)
     {
-        NavigateCommand = new RelayCommand(Navigate);
+        _landlordProfilesPage = landlordProfilesPage;
+        _propertiesPage = propertiesPage;
+        _tenantsPage = tenantsPage;
+        _contractsPage = contractsPage;
+        _currentPage = _dashboardPage;
+        NavigateCommand = new AsyncRelayCommand(NavigateAsync);
         SearchCommand = new RelayCommand(_ => ShowDevelopingMessage("搜索"));
         RegisterPaymentCommand = new RelayCommand(_ => ShowDevelopingMessage("登记收款"));
-        AddFirstPropertyCommand = new RelayCommand(_ => OpenNextStep("房源", "录入第一套房"));
-        StartWizardCommand = new RelayCommand(_ => OpenNextStep("房源", "首次使用向导"));
+        AddFirstPropertyCommand = new AsyncRelayCommand(_ => OpenLandlordsAsync("录入房源前，请先确认房东资料。"));
+        StartWizardCommand = new AsyncRelayCommand(_ => OpenLandlordsAsync("首次使用从房东资料开始，保存后再录入房源。"));
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     public string Greeting => $"晚上好，今天是 {DateTime.Today:yyyy年M月d日}";
+
+    public object CurrentPage
+    {
+        get => _currentPage;
+        private set => SetField(ref _currentPage, value);
+    }
 
     public string CurrentPageTitle
     {
@@ -42,47 +56,78 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged
     public ICommand AddFirstPropertyCommand { get; }
     public ICommand StartWizardCommand { get; }
 
-    public ObservableCollection<DashboardMetric> Metrics { get; } =
+    public ObservableCollection<NavigationItem> NavigationItems { get; } =
     [
-        new("本月应收", "¥0.00", "本月应交的全部款项", "#1976A3"),
-        new("本月已收", "¥0.00", "本月实际收到", "#238A77"),
-        new("当前欠款", "¥0.00", "所有还没收回的款项", "#D97745"),
-        new("空置单元", "0", "整套或合租房间", "#6B7280"),
+        new("首页", true),
+        new("房东资料", true),
+        new("房源", true),
+        new("租客", true),
+        new("合同", true),
+        new("账单收款", false),
+        new("收据打印", false),
+        new("数据导出", false),
+        new("设置", false),
     ];
 
-    public ObservableCollection<string> NavigationItems { get; } =
-    [
-        "首页", "房源", "租客", "合同", "账单收款", "收据打印", "数据导出", "设置"
-    ];
-
-    private void Navigate(object? parameter)
+    private async Task NavigateAsync(object? parameter)
     {
-        var page = parameter as string ?? "首页";
-        CurrentPageTitle = page;
-        StatusMessage = page == "首页"
-            ? "已返回首页。当前开发版本可查看首页；其他业务页面会按开发计划逐步接入。"
-            : $"已选择“{page}”。这个业务页面尚未开发完成，当前不能录入或修改正式资料。";
-    }
-
-    private void ShowDevelopingMessage(string feature)
-    {
-        StatusMessage = $"“{feature}”尚未开发完成，当前按钮只用于说明入口位置，不会保存任何资料。";
-    }
-
-    private void OpenNextStep(string page, string feature)
-    {
-        CurrentPageTitle = page;
-        StatusMessage = $"已选择“{feature}”。房东和房源录入是接下来正在开发的功能，当前版本还不能保存资料。";
-    }
-
-    private void SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
+        if (parameter is not NavigationItem item)
         {
             return;
         }
 
-        field = value;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        CurrentPageTitle = item.Title;
+        if (item.Title == "首页")
+        {
+            CurrentPage = _dashboardPage;
+            StatusMessage = "已返回首页。当前数字会在房源、合同和收款功能接入后自动更新。";
+            return;
+        }
+
+        if (item.Title == "房东资料")
+        {
+            CurrentPage = _landlordProfilesPage;
+            StatusMessage = "房东资料已经可以真实保存；默认房东将用于新房源和收据抬头。";
+            await _landlordProfilesPage.RefreshAsync();
+            return;
+        }
+
+        if (item.Title == "房源")
+        {
+            CurrentPage = _propertiesPage;
+            StatusMessage = "房源资料会真实保存到这台电脑；支持整租、合租和归档。";
+            await _propertiesPage.RefreshAsync();
+            return;
+        }
+
+        if (item.Title == "租客")
+        {
+            CurrentPage = _tenantsPage; StatusMessage = "租客资料会真实保存；证件号码只脱敏显示。";
+            await _tenantsPage.RefreshAsync(); return;
+        }
+
+        if (item.Title == "合同")
+        {
+            CurrentPage = _contractsPage; StatusMessage = "合同会检查房间和日期冲突；草稿不会占用房间。";
+            await _contractsPage.RefreshAsync(); return;
+        }
+
+        CurrentPage = new PlaceholderPageViewModel(
+            item.Title,
+            $"“{item.Title}”正在按开发计划实现，当前不会保存任何资料。已经完成的页面会在左侧明确标记。" );
+        StatusMessage = $"“{item.Title}”尚未完成。您现在可以使用首页和房东资料。";
+    }
+
+    private void ShowDevelopingMessage(string feature)
+    {
+        StatusMessage = $"“{feature}”尚未开发完成，当前不会保存任何资料。";
+    }
+
+    private async Task OpenLandlordsAsync(string message)
+    {
+        CurrentPageTitle = "房东资料";
+        CurrentPage = _landlordProfilesPage;
+        StatusMessage = message;
+        await _landlordProfilesPage.RefreshAsync();
     }
 }

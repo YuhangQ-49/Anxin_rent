@@ -1,0 +1,58 @@
+<UserControl x:Class="AnXinRent.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <ItemsControl ItemsSource="{Binding Metrics}" Margin="-7,0,-7,24">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="7" Padding="20" Background="White" CornerRadius="10" BorderBrush="#E3EAEC" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" Foreground="#64748B"/>
+                            <TextBlock Text="{Binding Value}" Margin="0,10,0,7" FontSize="25" FontWeight="Bold" Foreground="{Binding Accent}"/>
+                            <TextBlock Text="{Binding Hint}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Margin="0,0,10,0" Padding="24" Background="White" CornerRadius="10" BorderBrush="#E3EAEC" BorderThickness="1">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <DockPanel>
+                        <TextBlock Text="今天要做的事" FontSize="18" FontWeight="Bold" Foreground="#173B45"/>
+                        <TextBlock DockPanel.Dock="Right" Text="全部查看" Foreground="#238A77" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Border Width="62" Height="62" CornerRadius="31" Background="#E9F5F2" Margin="0,0,0,15">
+                            <TextBlock Text="✓" FontSize="30" Foreground="#238A77" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="今天没有待办事项" FontSize="18" FontWeight="SemiBold" Foreground="#334155" HorizontalAlignment="Center"/>
+                        <TextBlock Text="录入房源和合同后，这里会提醒欠款与即将到期的合同。" Width="360" Margin="0,9,0,18" TextAlignment="Center" TextWrapping="Wrap" Foreground="#718096"/>
+                        <Button Content="录入第一套房"
+                                Command="{Binding DataContext.AddFirstPropertyCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                Background="#1976A3" Foreground="White"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Margin="10,0,0,0" Padding="24" Background="White" CornerRadius="10" BorderBrush="#E3EAEC" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="快速开始" FontSize="18" FontWeight="Bold" Foreground="#173B45"/>
+                    <TextBlock Text="第一次使用？按这个顺序录入" Margin="0,7,0,20" Foreground="#718096"/>
+                    <TextBlock Text="1   建立房东资料" Margin="0,0,0,15" Foreground="#334155"/>
+                    <TextBlock Text="2   录入整租房或合租房间" Margin="0,0,0,15" Foreground="#334155"/>
+                    <TextBlock Text="3   添加现住租客" Margin="0,0,0,15" Foreground="#334155"/>
+                    <TextBlock Text="4   录入当前合同" Margin="0,0,0,15" Foreground="#334155"/>
+                    <TextBlock Text="5   检查后确认启用" Margin="0,0,0,24" Foreground="#334155"/>
+                    <Button Content="开始首次使用向导"
+                            Command="{Binding DataContext.StartWizardCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            HorizontalAlignment="Stretch" Background="#E9F5F2" Foreground="#176B5D"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
