@@ -13,6 +13,7 @@ TestResults/
 *.userosscache
 *.sln.docstates
 .dotnet/
+.tools/
 .packages/
 
 # Local application data and secrets
