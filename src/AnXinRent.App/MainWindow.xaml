@@ -12,9 +12,9 @@
             <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Margin" Value="12,3"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Margin" Value="12,1"/>
             <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#DDEBED"/>
-            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="Padding" Value="18,7"/>
         </Style>
         <DataTemplate DataType="{x:Type vm:DashboardPageViewModel}"><views:DashboardView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LandlordProfilesPageViewModel}"><views:LandlordProfilesView/></DataTemplate>
@@ -25,6 +25,7 @@
         <DataTemplate DataType="{x:Type vm:ReceiptsPageViewModel}"><views:ReceiptsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SearchPageViewModel}"><views:SearchView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DataToolsPageViewModel}"><views:DataToolsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OperationsPageViewModel}"><views:OperationsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PlaceholderPageViewModel}"><views:PlaceholderView/></DataTemplate>
     </Window.Resources>
 

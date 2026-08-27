@@ -63,6 +63,12 @@ public sealed class SqliteContractService(AppDataPaths paths) : IContractService
         record.GraceDays = request.GraceDays; record.ActivationDate = request.ActivationDate;
         record.Status = request.SaveAsDraft ? "Draft" : request.StartDate > DateOnly.FromDateTime(DateTime.Today) ? "Pending" : "Active";
         record.Notes = request.Notes?.Trim(); record.PreviousContractId = request.PreviousContractId;
+        if (!request.SaveAsDraft && request.PreviousContractId is Guid previousId)
+        {
+            var previous = await db.Contracts.SingleOrDefaultAsync(x => x.Id == previousId, cancellationToken)
+                ?? throw new InvalidOperationException("找不到原合同，不能完成续租。");
+            previous.Status = "Renewed"; previous.UpdatedAtUtc = now;
+        }
         await db.SaveChangesAsync(cancellationToken); await transaction.CommitAsync(cancellationToken);
         var units = await UnitNamesAsync(db, cancellationToken); var tenant = await db.Tenants.AsNoTracking().SingleAsync(x => x.Id == record.TenantId, cancellationToken);
         return ToDto(record, units[record.RentalUnitId], tenant.Name);
@@ -75,6 +81,18 @@ public sealed class SqliteContractService(AppDataPaths paths) : IContractService
         var record = await db.Contracts.SingleOrDefaultAsync(x => x.Id == id, cancellationToken) ?? throw new InvalidOperationException("找不到这份合同。");
         record.Status = "Cancelled"; record.Notes = $"{record.Notes}\n作废原因：{reason.Trim()}".Trim(); record.UpdatedAtUtc = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<ContractDto> CreateRenewalAsync(Guid previousContractId, CancellationToken cancellationToken = default)
+    {
+        await using var db = new AnXinRentDbContext(_options);
+        var previous = await db.Contracts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == previousContractId, cancellationToken)
+            ?? throw new InvalidOperationException("找不到原合同。");
+        if (previous.Status is "Cancelled" or "MovedOut") throw new InvalidOperationException("已作废或已退租的合同不能直接续租。");
+        var start = previous.EndDate.AddDays(1); var end = start.AddYears(1).AddDays(-1);
+        return await SaveAsync(new SaveContractRequest(null, null, previous.RentalUnitId, previous.TenantId, start, end, start,
+            previous.MonthlyRentCents, previous.DepositCents, previous.PaymentIntervalMonths, start, previous.GraceDays,
+            start, true, "由续租功能创建的草稿", previous.Id), cancellationToken);
     }
 
     private static void Validate(SaveContractRequest x)

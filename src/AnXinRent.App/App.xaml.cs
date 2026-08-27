@@ -10,6 +10,7 @@ using AnXinRent.Infrastructure.Billing;
 using AnXinRent.Infrastructure.Receipts;
 using AnXinRent.Infrastructure.DataTools;
 using AnXinRent.Infrastructure.Dashboard;
+using AnXinRent.Infrastructure.Operations;
 
 namespace AnXinRent.App;
 
@@ -42,7 +43,8 @@ public partial class App : System.Windows.Application
             var searchPage=new SearchPageViewModel(new SqliteSearchService(dataPaths));
             var dataToolsPage=new DataToolsPageViewModel(new SimpleExcelExportService(dataPaths),backupService,new WpfFileDialogService(),dialogService);
             var dashboardPage=new DashboardPageViewModel(new SqliteDashboardService(dataPaths));await dashboardPage.RefreshAsync();
-            var window = new MainWindow(new MainWindowViewModel(dashboardPage, landlordPage, propertiesPage, tenantsPage, contractsPage, billingPage, receiptsPage, searchPage, dataToolsPage));
+            var operationsPage=new OperationsPageViewModel(new SqliteOperationsService(dataPaths),dialogService);
+            var window = new MainWindow(new MainWindowViewModel(dashboardPage, landlordPage, propertiesPage, tenantsPage, contractsPage, billingPage, receiptsPage, searchPage, dataToolsPage,operationsPage));
             MainWindow = window;
             window.Show();
         }

@@ -16,6 +16,10 @@ public sealed class AnXinRentDbContext(DbContextOptions<AnXinRentDbContext> opti
     public DbSet<TenantCreditTransactionRecord> TenantCreditTransactions => Set<TenantCreditTransactionRecord>();
     public DbSet<ReceiptSnapshotRecord> ReceiptSnapshots => Set<ReceiptSnapshotRecord>();
     public DbSet<ReceiptPrintLogRecord> ReceiptPrintLogs => Set<ReceiptPrintLogRecord>();
+    public DbSet<UtilityReadingRecord> UtilityReadings => Set<UtilityReadingRecord>();
+    public DbSet<RepairRecord> RepairRecords => Set<RepairRecord>();
+    public DbSet<ReminderRecord> ReminderRecords => Set<ReminderRecord>();
+    public DbSet<MoveOutSettlementRecord> MoveOutSettlements => Set<MoveOutSettlementRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -79,6 +83,10 @@ public sealed class AnXinRentDbContext(DbContextOptions<AnXinRentDbContext> opti
         modelBuilder.Entity<TenantCreditTransactionRecord>(entity => { entity.ToTable("tenant_credit_transactions"); entity.HasKey(x=>x.Id); entity.Property(x=>x.AmountCents).HasColumnName("amount_cents"); entity.HasOne<TenantRecord>().WithMany().HasForeignKey(x=>x.TenantId).OnDelete(DeleteBehavior.Restrict); });
         modelBuilder.Entity<ReceiptSnapshotRecord>(entity=>{entity.ToTable("receipt_snapshots");entity.HasKey(x=>x.Id);entity.HasIndex(x=>x.PaymentId).IsUnique();entity.HasIndex(x=>new{x.LandlordProfileId,x.Sequence}).IsUnique();entity.Property(x=>x.AmountCents).HasColumnName("amount_cents");entity.HasOne<PaymentRecord>().WithMany().HasForeignKey(x=>x.PaymentId).OnDelete(DeleteBehavior.Restrict);});
         modelBuilder.Entity<ReceiptPrintLogRecord>(entity=>{entity.ToTable("receipt_print_logs");entity.HasKey(x=>x.Id);entity.HasOne<ReceiptSnapshotRecord>().WithMany().HasForeignKey(x=>x.ReceiptSnapshotId).OnDelete(DeleteBehavior.Restrict);});
+        modelBuilder.Entity<UtilityReadingRecord>(e=>{e.ToTable("utility_readings");e.HasKey(x=>x.Id);e.HasOne<ContractRecord>().WithMany().HasForeignKey(x=>x.ContractId).OnDelete(DeleteBehavior.Restrict);});
+        modelBuilder.Entity<RepairRecord>(e=>{e.ToTable("repair_records");e.HasKey(x=>x.Id);e.HasOne<ContractRecord>().WithMany().HasForeignKey(x=>x.ContractId).OnDelete(DeleteBehavior.Restrict);});
+        modelBuilder.Entity<ReminderRecord>(e=>{e.ToTable("reminder_records");e.HasKey(x=>x.Id);e.HasOne<BillRecord>().WithMany().HasForeignKey(x=>x.BillId).OnDelete(DeleteBehavior.Restrict);});
+        modelBuilder.Entity<MoveOutSettlementRecord>(e=>{e.ToTable("move_out_settlements");e.HasKey(x=>x.Id);e.HasIndex(x=>x.ContractId).IsUnique();e.HasOne<ContractRecord>().WithMany().HasForeignKey(x=>x.ContractId).OnDelete(DeleteBehavior.Restrict);});
     }
 }
 
@@ -167,3 +175,7 @@ public sealed class DepositTransactionRecord { public Guid Id{get;set;} public G
 public sealed class TenantCreditTransactionRecord { public Guid Id{get;set;} public Guid TenantId{get;set;} public Guid? PaymentId{get;set;} public string Type{get;set;}="Credit"; public long AmountCents{get;set;} public bool IsVoided{get;set;} public DateTimeOffset CreatedAtUtc{get;set;} }
 public sealed class ReceiptSnapshotRecord { public Guid Id{get;set;} public Guid PaymentId{get;set;} public Guid LandlordProfileId{get;set;} public int Sequence{get;set;} public required string ReceiptNumber{get;set;} public required string LandlordName{get;set;} public required string ReceiptTitle{get;set;} public required string TenantName{get;set;} public required string UnitName{get;set;} public required string PaymentNumber{get;set;} public DateOnly ReceivedDate{get;set;} public long AmountCents{get;set;} public required string Method{get;set;} public required string ItemsText{get;set;} public DateTimeOffset CreatedAtUtc{get;set;} }
 public sealed class ReceiptPrintLogRecord { public Guid Id{get;set;} public Guid ReceiptSnapshotId{get;set;} public DateTimeOffset PrintedAtUtc{get;set;} public required string PrinterName{get;set;} public int Copies{get;set;} public required string PaperSize{get;set;} }
+public sealed class UtilityReadingRecord { public Guid Id{get;set;}public Guid ContractId{get;set;}public DateOnly ReadingDate{get;set;}public long PreviousWaterMilli{get;set;}public long CurrentWaterMilli{get;set;}public long WaterPriceCents{get;set;}public long PreviousElectricMilli{get;set;}public long CurrentElectricMilli{get;set;}public long ElectricPriceCents{get;set;}public long OtherCents{get;set;}public Guid?WaterBillId{get;set;}public Guid?ElectricBillId{get;set;}public Guid?OtherBillId{get;set;}public string?Notes{get;set;}public DateTimeOffset CreatedAtUtc{get;set;} }
+public sealed class RepairRecord { public Guid Id{get;set;}public Guid ContractId{get;set;}public DateOnly ReportedDate{get;set;}public DateOnly?RepairedDate{get;set;}public required string Category{get;set;}public required string Description{get;set;}public string?Vendor{get;set;}public long TotalCents{get;set;}public long LandlordCents{get;set;}public long TenantCents{get;set;}public bool TenantPaidVendorDirectly{get;set;}public Guid?BillId{get;set;}public string?Notes{get;set;}public DateTimeOffset CreatedAtUtc{get;set;}public DateTimeOffset UpdatedAtUtc{get;set;} }
+public sealed class ReminderRecord { public Guid Id{get;set;}public Guid BillId{get;set;}public DateTimeOffset SentAtUtc{get;set;}public required string Method{get;set;}public required string Content{get;set;}public string?Reply{get;set;}public DateOnly?PromiseDate{get;set;} }
+public sealed class MoveOutSettlementRecord { public Guid Id{get;set;}public Guid ContractId{get;set;}public DateOnly ActualMoveOutDate{get;set;}public long OutstandingCents{get;set;}public long DamageCents{get;set;}public long DepositBalanceCents{get;set;}public long CreditBalanceCents{get;set;}public long RefundDueCents{get;set;}public long TenantOwesCents{get;set;}public bool RefundPaid{get;set;}public string?Notes{get;set;}public DateTimeOffset ConfirmedAtUtc{get;set;} }

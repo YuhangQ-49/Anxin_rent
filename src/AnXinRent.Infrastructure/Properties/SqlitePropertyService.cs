@@ -63,6 +63,7 @@ public sealed class SqlitePropertyService(AppDataPaths paths) : IPropertyService
             cancellationToken) ?? throw new InvalidOperationException("请选择一份正在使用的房东资料。");
         var now = DateTimeOffset.UtcNow;
         PropertyRecord property;
+        var rebuildUnits = true;
         if (request.Id is null)
         {
             property = new PropertyRecord
@@ -77,6 +78,7 @@ public sealed class SqlitePropertyService(AppDataPaths paths) : IPropertyService
             property = await context.Properties.SingleOrDefaultAsync(
                 candidate => candidate.Id == request.Id.Value,
                 cancellationToken) ?? throw new InvalidOperationException("找不到要修改的房源，请刷新后重试。");
+            var oldMode = property.IsSharedRental;
             property.LandlordProfileId = landlord.Id;
             property.Name = name;
             property.Address = address;
@@ -84,10 +86,33 @@ public sealed class SqlitePropertyService(AppDataPaths paths) : IPropertyService
             property.IsArchived = false;
             property.UpdatedAtUtc = now;
             var oldUnits = await context.RentalUnits.Where(unit => unit.PropertyId == property.Id).ToListAsync(cancellationToken);
-            context.RentalUnits.RemoveRange(oldUnits);
+            var hasContracts = await context.Contracts.AnyAsync(
+                contract => oldUnits.Select(unit => unit.Id).Contains(contract.RentalUnitId),
+                cancellationToken);
+            if (hasContracts)
+            {
+                var oldNames = oldUnits.Select(unit => unit.Name).OrderBy(value => value).ToList();
+                var newNames = roomNames.OrderBy(value => value).ToList();
+                if (oldMode != request.IsSharedRental || !oldNames.SequenceEqual(newNames, StringComparer.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException("这套房源已有合同，不能改变整租/合租方式或房间结构。可新增另一套房源，历史合同会继续保留。");
+                }
+
+                foreach (var unit in oldUnits)
+                {
+                    unit.MonthlyRentCents = request.MonthlyRentCents;
+                    unit.DepositCents = request.DepositCents;
+                    unit.UpdatedAtUtc = now;
+                }
+                rebuildUnits = false;
+            }
+            else
+            {
+                context.RentalUnits.RemoveRange(oldUnits);
+            }
         }
 
-        foreach (var roomName in roomNames)
+        foreach (var roomName in rebuildUnits ? roomNames : [])
         {
             context.RentalUnits.Add(new RentalUnitRecord
             {

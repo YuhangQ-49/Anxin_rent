@@ -50,6 +50,22 @@ public sealed class TenantAndContractServiceTests : IDisposable
         await Assert.ThrowsAsync<InvalidOperationException>(() => tenants.ArchiveAsync(tenant.Id));
     }
 
+    [Fact]
+    public async Task PropertyWithContract_CannotChangeRentalStructure()
+    {
+        var (landlords, properties, tenants, contracts) = await CreateAsync();
+        var owner = await landlords.SaveAsync(new SaveLandlordProfileRequest(null, "本人", null, null, true));
+        var property = await properties.SaveAsync(new SavePropertyRequest(null, owner.Id, "一号房", "测试路", false, [], 100000, 0));
+        var tenant = await tenants.SaveAsync(Tenant("甲租客"));
+        await contracts.SaveAsync(Contract(property.Units[0].Id, tenant.Id, new(2026, 1, 1), new(2026, 12, 31), false));
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => properties.SaveAsync(
+            new(property.Id, owner.Id, property.Name, property.Address, true, ["主卧"], 100000, 0)));
+
+        Assert.Contains("已有合同", error.Message);
+        Assert.Single((await properties.ListAsync()).Single().Units);
+    }
+
     private static SaveTenantRequest Tenant(string name) => new(null, name, null, null, null, null, null, 1, null, null, null, null);
     private static SaveContractRequest Contract(Guid unitId, Guid tenantId, DateOnly start, DateOnly end, bool draft) => new(null, null, unitId, tenantId, start, end, start, 200000, 200000, 1, start, 0, start, draft, null);
     private async Task<(AnXinRent.Application.Landlords.ILandlordProfileService, IPropertyService, ITenantService, IContractService)> CreateAsync()

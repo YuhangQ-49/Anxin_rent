@@ -7,4 +7,5 @@ public interface IContractService
     Task<IReadOnlyList<TenantOptionDto>> ListTenantOptionsAsync(CancellationToken cancellationToken = default);
     Task<ContractDto> SaveAsync(SaveContractRequest request, CancellationToken cancellationToken = default);
     Task CancelAsync(Guid id, string reason, CancellationToken cancellationToken = default);
+    Task<ContractDto> CreateRenewalAsync(Guid previousContractId, CancellationToken cancellationToken = default);
 }
