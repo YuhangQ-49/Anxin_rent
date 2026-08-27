@@ -29,7 +29,14 @@
                         <TextBlock Text="把每笔房租记清楚" Margin="0,7,0,0" FontSize="12" Foreground="#B9D6DA"/>
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding NavigationItems}">
-                        <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource NavigationButton}" Content="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource NavigationButton}"
+                                        Content="{Binding}"
+                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
                 <Border DockPanel.Dock="Bottom" Margin="16,0,16,22" Padding="14" Background="#215F6C" CornerRadius="8">
@@ -42,19 +49,26 @@
         </Border>
 
         <Grid Grid.Column="1" Margin="34,26,34,30">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
             <DockPanel Grid.Row="0" Margin="0,0,0,24">
                 <StackPanel DockPanel.Dock="Left">
-                    <TextBlock Text="首页" FontSize="28" FontWeight="Bold" Foreground="#173B45"/>
+                    <TextBlock Text="{Binding CurrentPageTitle}" FontSize="28" FontWeight="Bold" Foreground="#173B45"/>
                     <TextBlock Text="{Binding Greeting}" Margin="0,7,0,0" Foreground="#64748B"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="搜索" Margin="0,0,10,0" Background="White" Foreground="#285966"/>
-                    <Button Content="+ 登记收款" Background="#238A77" Foreground="White"/>
+                    <Button Content="搜索" Command="{Binding SearchCommand}" Margin="0,0,10,0" Background="White" Foreground="#285966"/>
+                    <Button Content="+ 登记收款" Command="{Binding RegisterPaymentCommand}" Background="#238A77" Foreground="White"/>
                 </StackPanel>
             </DockPanel>
 
-            <ItemsControl Grid.Row="1" ItemsSource="{Binding Metrics}" Margin="-7,0,-7,24">
+            <Border Grid.Row="1" Margin="0,0,0,17" Padding="14,10" Background="#FFF8E8" CornerRadius="7">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#8A6128" TextWrapping="Wrap"/>
+            </Border>
+
+            <ItemsControl Grid.Row="2" ItemsSource="{Binding Metrics}" Margin="-7,0,-7,24">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -69,7 +83,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <Grid Grid.Row="2">
+            <Grid Grid.Row="3">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Margin="0,0,10,0" Padding="24" Background="White" CornerRadius="10" BorderBrush="#E3EAEC" BorderThickness="1">
                     <Grid>
@@ -84,7 +98,7 @@
                             </Border>
                             <TextBlock Text="今天没有待办事项" FontSize="18" FontWeight="SemiBold" Foreground="#334155" HorizontalAlignment="Center"/>
                             <TextBlock Text="录入房源和合同后，这里会提醒欠款与即将到期的合同。" Width="360" Margin="0,9,0,18" TextAlignment="Center" TextWrapping="Wrap" Foreground="#718096"/>
-                            <Button Content="录入第一套房" Background="#1976A3" Foreground="White"/>
+                            <Button Content="录入第一套房" Command="{Binding AddFirstPropertyCommand}" Background="#1976A3" Foreground="White"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -97,7 +111,7 @@
                         <TextBlock Text="3   添加现住租客" Margin="0,0,0,15" Foreground="#334155"/>
                         <TextBlock Text="4   录入当前合同" Margin="0,0,0,15" Foreground="#334155"/>
                         <TextBlock Text="5   检查后确认启用" Margin="0,0,0,24" Foreground="#334155"/>
-                        <Button Content="开始首次使用向导" HorizontalAlignment="Stretch" Background="#E9F5F2" Foreground="#176B5D"/>
+                        <Button Content="开始首次使用向导" Command="{Binding StartWizardCommand}" HorizontalAlignment="Stretch" Background="#E9F5F2" Foreground="#176B5D"/>
                         <Border Margin="0,22,0,0" Padding="14" Background="#FFF8E8" CornerRadius="7">
                             <TextBlock Text="提示：正式启用前会先自动备份，不用担心录错。" TextWrapping="Wrap" Foreground="#8A6128" FontSize="12"/>
                         </Border>

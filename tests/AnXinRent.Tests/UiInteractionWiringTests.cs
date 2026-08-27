@@ -1,0 +1,40 @@
+using System.Xml.Linq;
+
+namespace AnXinRent.Tests;
+
+public sealed class UiInteractionWiringTests
+{
+    [Fact]
+    public void MainWindow_AllVisibleButtonsAreWiredToAnAction()
+    {
+        var repositoryRoot = FindRepositoryRoot();
+        var document = XDocument.Load(Path.Combine(
+            repositoryRoot,
+            "src",
+            "AnXinRent.App",
+            "MainWindow.xaml"));
+
+        var unwiredButtons = document
+            .Descendants()
+            .Where(element => element.Name.LocalName == "Button")
+            .Where(element => element.Attribute("Command") is null && element.Attribute("Click") is null)
+            .Select(element => element.Attribute("Content")?.Value ?? "<无文字按钮>")
+            .ToArray();
+
+        Assert.True(
+            unwiredButtons.Length == 0,
+            $"以下按钮没有绑定操作：{string.Join("、", unwiredButtons)}");
+    }
+
+    private static string FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AnXinRent.slnx")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName
+            ?? throw new DirectoryNotFoundException("找不到安心收租项目根目录。");
+    }
+}
