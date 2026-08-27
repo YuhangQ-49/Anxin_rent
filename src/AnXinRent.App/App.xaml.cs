@@ -11,6 +11,9 @@ using AnXinRent.Infrastructure.Receipts;
 using AnXinRent.Infrastructure.DataTools;
 using AnXinRent.Infrastructure.Dashboard;
 using AnXinRent.Infrastructure.Operations;
+using AnXinRent.Infrastructure.Attachments;
+using AnXinRent.Infrastructure.Settings;
+using AnXinRent.Infrastructure.Statistics;
 
 namespace AnXinRent.App;
 
@@ -24,6 +27,13 @@ public partial class App : System.Windows.Application
             var dataPaths = new AppDataPaths();
             var localStore = new SqliteLandlordProfileService(dataPaths);
             await localStore.InitializeAsync();
+            var settingsService = new SqliteAppSettingsService(dataPaths);
+            var savedSettings = await settingsService.GetAsync();
+            if (savedSettings.HasPassword && new PasswordPromptWindow(settingsService).ShowDialog() != true)
+            {
+                Shutdown();
+                return;
+            }
 
             var landlordPage = new LandlordProfilesPageViewModel(
                 localStore.ProfileService,
@@ -44,8 +54,12 @@ public partial class App : System.Windows.Application
             var dataToolsPage=new DataToolsPageViewModel(new SimpleExcelExportService(dataPaths),backupService,new WpfFileDialogService(),dialogService);
             var dashboardPage=new DashboardPageViewModel(new SqliteDashboardService(dataPaths));await dashboardPage.RefreshAsync();
             var operationsPage=new OperationsPageViewModel(new SqliteOperationsService(dataPaths),dialogService);
-            var window = new MainWindow(new MainWindowViewModel(dashboardPage, landlordPage, propertiesPage, tenantsPage, contractsPage, billingPage, receiptsPage, searchPage, dataToolsPage,operationsPage));
+            var attachmentsPage=new AttachmentsPageViewModel(new ManagedAttachmentService(dataPaths),new WpfFileDialogService(),new WindowsFileLauncher(),dialogService);
+            var settingsPage=new SettingsPageViewModel(settingsService,new WpfFileDialogService(),dataPaths.BaseDirectory);
+            var statisticsPage=new StatisticsPageViewModel(new SqliteStatisticsService(dataPaths));
+            var window = new MainWindow(new MainWindowViewModel(dashboardPage, landlordPage, propertiesPage, tenantsPage, contractsPage, billingPage, receiptsPage, searchPage, dataToolsPage,operationsPage,attachmentsPage,statisticsPage,settingsPage));
             MainWindow = window;
+            window.FontSize=savedSettings.LargeFont?18:15;
             window.Show();
         }
         catch (Exception)

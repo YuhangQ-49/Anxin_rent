@@ -26,6 +26,9 @@
         <DataTemplate DataType="{x:Type vm:SearchPageViewModel}"><views:SearchView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DataToolsPageViewModel}"><views:DataToolsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:OperationsPageViewModel}"><views:OperationsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AttachmentsPageViewModel}"><views:AttachmentsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}"><views:SettingsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StatisticsPageViewModel}"><views:StatisticsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PlaceholderPageViewModel}"><views:PlaceholderView/></DataTemplate>
     </Window.Resources>
 

@@ -15,6 +15,7 @@ internal static class LocalDatabaseInitializer
         await connection.OpenAsync(cancellationToken);
         await EnsureColumnAsync(connection, "landlord_profiles", "ReceiptTitle", "TEXT NULL", cancellationToken);
         await EnsureColumnAsync(connection, "rental_units", "deposit_cents", "INTEGER NOT NULL DEFAULT 0", cancellationToken);
+        await EnsureColumnAsync(connection, "payments", "RequestId", "TEXT NULL", cancellationToken);
         await ExecuteAsync(connection, """
             CREATE TABLE IF NOT EXISTS tenants (
                 Id TEXT NOT NULL CONSTRAINT PK_tenants PRIMARY KEY,
@@ -55,10 +56,19 @@ internal static class LocalDatabaseInitializer
             CREATE TABLE IF NOT EXISTS reminder_records (Id TEXT NOT NULL PRIMARY KEY, BillId TEXT NOT NULL, SentAtUtc TEXT NOT NULL, Method TEXT NOT NULL, Content TEXT NOT NULL, Reply TEXT NULL, PromiseDate TEXT NULL, FOREIGN KEY(BillId) REFERENCES bills(Id) ON DELETE RESTRICT);
             CREATE TABLE IF NOT EXISTS move_out_settlements (Id TEXT NOT NULL PRIMARY KEY, ContractId TEXT NOT NULL, ActualMoveOutDate TEXT NOT NULL, OutstandingCents INTEGER NOT NULL, DamageCents INTEGER NOT NULL, DepositBalanceCents INTEGER NOT NULL, CreditBalanceCents INTEGER NOT NULL, RefundDueCents INTEGER NOT NULL, TenantOwesCents INTEGER NOT NULL, RefundPaid INTEGER NOT NULL, Notes TEXT NULL, ConfirmedAtUtc TEXT NOT NULL, FOREIGN KEY(ContractId) REFERENCES contracts(Id) ON DELETE RESTRICT);
             CREATE UNIQUE INDEX IF NOT EXISTS IX_move_out_settlements_ContractId ON move_out_settlements(ContractId);
+            CREATE TABLE IF NOT EXISTS attachments (Id TEXT NOT NULL PRIMARY KEY, OwnerType TEXT NOT NULL, OwnerId TEXT NOT NULL, OriginalFileName TEXT NOT NULL, StoredFileName TEXT NOT NULL, MimeType TEXT NOT NULL, SizeBytes INTEGER NOT NULL, IsArchived INTEGER NOT NULL, CreatedAtUtc TEXT NOT NULL);
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_attachments_StoredFileName ON attachments(StoredFileName);
+            CREATE TABLE IF NOT EXISTS app_settings (Key TEXT NOT NULL PRIMARY KEY, Value TEXT NOT NULL, UpdatedAtUtc TEXT NOT NULL);
+            DROP INDEX IF EXISTS IX_bills_ContractId_Type_PeriodStart_PeriodEnd;
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_bills_generated_unique ON bills(ContractId,Type,PeriodStart,PeriodEnd) WHERE Source='Contract';
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_bills_manual_request ON bills(Source) WHERE Source LIKE 'Manual:%';
+            CREATE UNIQUE INDEX IF NOT EXISTS IX_payments_RequestId ON payments(RequestId) WHERE RequestId IS NOT NULL;
+            CREATE TABLE IF NOT EXISTS audit_logs (Id TEXT NOT NULL PRIMARY KEY, Action TEXT NOT NULL, EntityType TEXT NOT NULL, EntityId TEXT NOT NULL, Details TEXT NOT NULL, CreatedAtUtc TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS IX_audit_logs_EntityType_EntityId ON audit_logs(EntityType,EntityId);
             """, cancellationToken);
 
         await using var versionCommand = connection.CreateCommand();
-        versionCommand.CommandText = "PRAGMA user_version = 2;";
+        versionCommand.CommandText = "PRAGMA user_version = 4;";
         await versionCommand.ExecuteNonQueryAsync(cancellationToken);
     }
 

@@ -1,0 +1,1 @@
+using System.Diagnostics;using System.IO;namespace AnXinRent.App.Services;public sealed class WindowsFileLauncher:IFileLauncher{public void Open(string path){if(!File.Exists(path))throw new InvalidOperationException("附件文件不存在，请从备份恢复或重新添加。");Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}}

@@ -17,11 +17,14 @@ public sealed class MainWindowViewModel : ObservableViewModel
     private readonly SearchPageViewModel _searchPage;
     private readonly DataToolsPageViewModel _dataToolsPage;
     private readonly OperationsPageViewModel _operationsPage;
+    private readonly AttachmentsPageViewModel _attachmentsPage;
+    private readonly SettingsPageViewModel _settingsPage;
+    private readonly StatisticsPageViewModel _statisticsPage;
     private object _currentPage;
     private string _currentPageTitle = "首页";
     private string _statusMessage = "首页已经可用。请先进入“房东资料”建立收据抬头，再录入房源。";
 
-    public MainWindowViewModel(DashboardPageViewModel dashboardPage, LandlordProfilesPageViewModel landlordProfilesPage, PropertiesPageViewModel propertiesPage, TenantsPageViewModel tenantsPage, ContractsPageViewModel contractsPage, BillingPageViewModel billingPage, ReceiptsPageViewModel receiptsPage, SearchPageViewModel searchPage, DataToolsPageViewModel dataToolsPage, OperationsPageViewModel operationsPage)
+    public MainWindowViewModel(DashboardPageViewModel dashboardPage, LandlordProfilesPageViewModel landlordProfilesPage, PropertiesPageViewModel propertiesPage, TenantsPageViewModel tenantsPage, ContractsPageViewModel contractsPage, BillingPageViewModel billingPage, ReceiptsPageViewModel receiptsPage, SearchPageViewModel searchPage, DataToolsPageViewModel dataToolsPage, OperationsPageViewModel operationsPage, AttachmentsPageViewModel attachmentsPage, StatisticsPageViewModel statisticsPage, SettingsPageViewModel settingsPage)
     {
         _dashboardPage=dashboardPage;
         _landlordProfilesPage = landlordProfilesPage;
@@ -32,6 +35,9 @@ public sealed class MainWindowViewModel : ObservableViewModel
         _receiptsPage = receiptsPage;
         _searchPage=searchPage;_dataToolsPage=dataToolsPage;
         _operationsPage=operationsPage;
+        _attachmentsPage=attachmentsPage;
+        _settingsPage=settingsPage;
+        _statisticsPage=statisticsPage;
         _currentPage = _dashboardPage;
         NavigateCommand = new AsyncRelayCommand(NavigateAsync);
         SearchCommand = new RelayCommand(_ => OpenSearch());
@@ -79,8 +85,10 @@ public sealed class MainWindowViewModel : ObservableViewModel
         new("维修记录", true),
         new("催租", true),
         new("退租结算", true),
+        new("附件资料", true),
+        new("统计报表", true),
         new("数据导出", true),
-        new("设置", false),
+        new("设置", true),
     ];
 
     private async Task NavigateAsync(object? parameter)
@@ -138,6 +146,9 @@ public sealed class MainWindowViewModel : ObservableViewModel
         {
             CurrentPageTitle="数据导出与备份";CurrentPage=_dataToolsPage;StatusMessage="Excel 用于查看；完整备份可恢复全部本地资料和附件。";return;
         }
+        if(item.Title=="附件资料"){CurrentPageTitle="附件资料";CurrentPage=_attachmentsPage;StatusMessage="附件会复制到本地受管理目录，并随完整备份一起保存。";await _attachmentsPage.RefreshAsync();return;}
+        if(item.Title=="统计报表"){CurrentPageTitle="统计报表";CurrentPage=_statisticsPage;StatusMessage="汇总近 12 个月收款、房源未收和维修费用。";await _statisticsPage.RefreshAsync();return;}
+        if(item.Title=="设置"){CurrentPageTitle="设置";CurrentPage=_settingsPage;StatusMessage="可设置启动密码、大字体和第二备份位置。";await _settingsPage.LoadAsync();return;}
         var operationsTab=item.Title switch{"水电抄表"=>0,"维修记录"=>1,"催租"=>2,"退租结算"=>3,_=>-1};
         if(operationsTab>=0){CurrentPageTitle=item.Title;CurrentPage=_operationsPage;_operationsPage.SelectedTabIndex=operationsTab;StatusMessage="水电、维修、催租和退租资料都与发生时的合同关联，退租后历史仍会保留。";await _operationsPage.RefreshAsync();return;}
 
