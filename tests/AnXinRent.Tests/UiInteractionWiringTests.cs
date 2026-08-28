@@ -5,6 +5,14 @@ namespace AnXinRent.Tests;
 public sealed class UiInteractionWiringTests
 {
     [Fact]
+    public void LauncherBatch_RemainsAsciiOnly_ForLegacyWindowsCommandCodePages()
+    {
+        var repositoryRoot = FindRepositoryRoot();
+        var bytes = File.ReadAllBytes(Path.Combine(repositoryRoot, "打开安心收租.cmd"));
+        Assert.DoesNotContain(bytes, value => value > 0x7F);
+    }
+
+    [Fact]
     public void MainWindow_AllVisibleButtonsAreWiredToAnAction()
     {
         var repositoryRoot = FindRepositoryRoot();
