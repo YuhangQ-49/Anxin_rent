@@ -23,6 +23,8 @@ TestResults/
 *.sqlite
 *.sqlite3
 *.log
+*.anxinbackup
+*.xlsx
 .env
 .env.*
 appsettings.Local.json
